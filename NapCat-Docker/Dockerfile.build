@@ -47,6 +47,11 @@ FROM base AS napcat
 
 ARG NAPCAT_VERSION=v4.18.42
 ARG SHELL_ZIP_URL=https://github.com/XingYunStar/NapCatQQ/releases/download/${NAPCAT_VERSION}/NapCat.Shell.zip
+# QQ Linux 官方 deb (由 Rodert/qq-versions 托管; 原 qqdl.gtimg.cn 9.9.36 beta URL 已 404)
+ARG QQ_PKG_RELEASE=qq-packages-20260813-1d08f1d4
+ARG QQ_PKG_VER=3.2.32_260812
+# buildx 预定义参数: 构建目标架构 (amd64 / arm64)
+ARG TARGETARCH
 
 RUN useradd --no-log-init -d /app napcat
 
@@ -60,9 +65,8 @@ RUN curl --retry 3 --connect-timeout 30 --max-time 1800 -fL \
 COPY entrypoint.sh /app/entrypoint.sh
 COPY templates/templates/ /app/templates/
 
-RUN arch=$(arch | sed s/aarch64/arm64/ | sed s/x86_64/amd64/) && \
-    curl --retry 3 --connect-timeout 30 --max-time 600 -fL -o linuxqq.deb \
-        "https://qqdl.gtimg.cn/qqfile/QQNT/9.9.36/beta/9ee04bef/linuxqq_3.2.34-53644_${arch}.deb" && \
+RUN curl --retry 3 --connect-timeout 30 --max-time 1800 -fL -o linuxqq.deb \
+        "https://github.com/Rodert/qq-versions/releases/download/${QQ_PKG_RELEASE}/QQ_${QQ_PKG_VER}_${TARGETARCH}_01.deb" && \
     dpkg -i --force-depends linuxqq.deb && rm linuxqq.deb
 
 RUN chmod +x /app/entrypoint.sh && \
