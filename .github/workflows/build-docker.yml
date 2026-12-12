@@ -12,6 +12,12 @@ on:
         required: false
         default: "v4.18.42"
 
+# 账号默认 workflow 权限是只读, 必须显式授予 packages 写权限
+# 否则 GITHUB_TOKEN 推 GHCR 时报 "denied: installation not allowed to Create organization package"
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
